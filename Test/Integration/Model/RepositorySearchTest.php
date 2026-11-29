@@ -142,6 +142,110 @@ class RepositorySearchTest extends TestCase
         $this->assertSame(SortOrder::SORT_DESC, $sortOrders[0]->getDirection());
     }
 
+    public function testEmptyOrNonScalarSearchTermIsIgnored(): void
+    {
+        $this->search([
+            ['search_term', " \t ", 'eq'],
+            ['search_term', ['foo'], 'eq'],
+        ], 'catalog_view_container');
+
+        $this->assertSame(['status', 'visibility', 'website_id'], array_column($this->getRepositoryFilters(), 0));
+        $this->assertContains(
+            ['visibility', $this->getVisibility()->getVisibleInSearchIds(), 'in'],
+            $this->getRepositoryFilters()
+        );
+    }
+
+    public function testSearchTermIsTruncated(): void
+    {
+        $this->search([['search_term', str_repeat('a', 300), 'eq']]);
+
+        $this->assertContains(['name', '%' . str_repeat('a', 255) . '%', 'like'], $this->getRepositoryFilters());
+    }
+
+    public function testOtherRequestsUseSiteVisibility(): void
+    {
+        $this->search([], 'some_other_container');
+
+        $this->assertContains(
+            ['visibility', $this->getVisibility()->getVisibleInSiteIds(), 'in'],
+            $this->getRepositoryFilters()
+        );
+    }
+
+    public function testMissingConditionTypeDefaultsToEq(): void
+    {
+        $this->search([['sku', 'foo', '']]);
+
+        $this->assertContains(['sku', 'foo', 'eq'], $this->getRepositoryFilters());
+    }
+
+    public function testArrayValuesAreLimited(): void
+    {
+        $this->search([
+            ['sku', range(1, 101), 'in'],
+            ['sku', [], 'in'],
+            ['category_id', ['3', '4'], 'in'],
+        ]);
+
+        $filters = $this->getRepositoryFilters();
+        $this->assertSame(['category_id', 'status', 'visibility', 'website_id'], array_column($filters, 0));
+        $this->assertContains(['category_id', ['3', '4'], 'in'], $filters);
+    }
+
+    public function testFiltersOfOneGroupStayInOneGroup(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $filters = [];
+        foreach (['foo', 'bar'] as $sku) {
+            $filter = $objectManager->create(Filter::class);
+            $filter->setField('sku')->setValue($sku)->setConditionType('eq');
+            $filters[] = $filter;
+        }
+
+        $cost = $objectManager->create(Filter::class);
+        $cost->setField('cost')->setValue('1')->setConditionType('eq');
+        $filters[] = $cost;
+
+        $filterGroup = $objectManager->create(FilterGroup::class);
+        $filterGroup->setFilters($filters);
+        $searchCriteria = $objectManager->create(SearchCriteria::class);
+        $searchCriteria->setRequestName('quick_search_container');
+        $searchCriteria->setFilterGroups([$filterGroup]);
+
+        $objectManager->create(RepositorySearch::class, [
+            'productRepository' => $this->createProductRepository(),
+        ])->search($searchCriteria);
+
+        $firstGroup = $this->repositoryCriteria->getFilterGroups()[0];
+        $this->assertSame(['foo', 'bar'], array_map(fn ($filter) => $filter->getValue(), $firstGroup->getFilters()));
+    }
+
+    public function testInvalidSortDirectionFallsBackToAscending(): void
+    {
+        $this->search([], 'quick_search_container', 10, 1, ['name' => 'sideways', 'price' => 'desc', 'sku' => null]);
+
+        $sortOrders = $this->repositoryCriteria->getSortOrders();
+        $this->assertCount(3, $sortOrders);
+        $this->assertSame(SortOrder::SORT_ASC, $sortOrders[0]->getDirection());
+        $this->assertSame(SortOrder::SORT_DESC, $sortOrders[1]->getDirection());
+        $this->assertSame(SortOrder::SORT_ASC, $sortOrders[2]->getDirection());
+    }
+
+    public function testDefaultMaxPageSizeIs100(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $searchCriteria = $objectManager->create(SearchCriteria::class);
+        $searchCriteria->setRequestName('quick_search_container');
+        $searchCriteria->setPageSize(5000);
+
+        $objectManager->create(RepositorySearch::class, [
+            'productRepository' => $this->createProductRepository(),
+        ])->search($searchCriteria);
+
+        $this->assertSame(100, $this->repositoryCriteria->getPageSize());
+    }
+
     public function testReturnsDocumentsWithIdsOnly(): void
     {
         $result = $this->search([['sku', 'foo', 'eq']]);
