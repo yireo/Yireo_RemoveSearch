@@ -1,0 +1,18 @@
+{
+    "name": "yireo/magento2-remove-search-test-fixture",
+    "version": "1.0.0",
+    "description": "Test fixture for Yireo_RemoveSearch: Creates a category and products for the Playwright tests. Do not install in production.",
+    "type": "magento2-module",
+    "require": {
+        "yireo/magento2-remove-search": "*"
+    },
+    "license": "OSL-3.0",
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Yireo\\RemoveSearchTestFixture\\": ""
+        }
+    }
+}

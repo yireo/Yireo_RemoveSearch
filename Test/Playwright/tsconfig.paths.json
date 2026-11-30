@@ -1,0 +1,5 @@
+{
+  "paths": {
+    "@yireo-remove-search/*": ["lib/*"]
+  }
+}
