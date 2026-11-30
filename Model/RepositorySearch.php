@@ -113,7 +113,7 @@ class RepositorySearch implements SearchInterface
         $this->searchCriteriaBuilder->setPageSize(
             $pageSize > 0 ? min($pageSize, $this->maxPageSize) : $this->maxPageSize
         );
-        $this->searchCriteriaBuilder->setCurrentPage(max(1, (int)$searchCriteria->getCurrentPage()));
+        $this->searchCriteriaBuilder->setCurrentPage(max(0, (int)$searchCriteria->getCurrentPage()) + 1);
 
         return $this->searchCriteriaBuilder->create();
     }

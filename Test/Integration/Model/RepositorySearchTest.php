@@ -103,6 +103,15 @@ class RepositorySearchTest extends TestCase
         $this->search([], 'quick_search_container', 1000000, 2);
 
         $this->assertSame(5, $this->repositoryCriteria->getPageSize());
+        $this->assertSame(3, $this->repositoryCriteria->getCurrentPage());
+    }
+
+    public function testZeroBasedSearchPageIsConvertedToRepositoryPage(): void
+    {
+        $this->search([], 'catalog_view_container', 2, 0);
+        $this->assertSame(1, $this->repositoryCriteria->getCurrentPage());
+
+        $this->search([], 'catalog_view_container', 2, 1);
         $this->assertSame(2, $this->repositoryCriteria->getCurrentPage());
     }
 
