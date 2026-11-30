@@ -270,7 +270,7 @@ class RepositorySearchTest extends TestCase
 
     /**
      * @param array<int, array{0: string, 1: mixed, 2: string}> $filters
-     * @param array<int|string, SortOrder|string> $sortOrders
+     * @param array<int|string, SortOrder|string|null> $sortOrders
      */
     private function search(
         array $filters,

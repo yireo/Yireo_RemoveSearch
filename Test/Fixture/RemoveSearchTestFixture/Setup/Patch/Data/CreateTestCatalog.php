@@ -102,7 +102,7 @@ class CreateTestCatalog implements DataPatchInterface, NonTransactionableInterfa
 
     private function getCategoryId(): int
     {
-        $storeGroupId = (int)$this->storeManager->getDefaultStoreView()->getStoreGroupId();
+        $storeGroupId = (string)$this->storeManager->getDefaultStoreView()->getStoreGroupId();
         $rootCategoryId = (int)$this->storeManager->getGroup($storeGroupId)->getRootCategoryId();
         $collection = $this->categoryCollectionFactory->create();
         $collection->addAttributeToFilter('name', self::CATEGORY_NAME);
