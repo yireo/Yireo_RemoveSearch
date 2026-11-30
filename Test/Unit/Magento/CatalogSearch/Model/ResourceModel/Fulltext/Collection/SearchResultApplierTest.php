@@ -25,9 +25,9 @@ class SearchResultApplierTest extends TestCase
     public function testWithoutCollectionDoesNothing(): void
     {
         $applier = new SearchResultApplier();
+        $applier->apply();
 
         $this->assertInstanceOf(SearchResultApplierInterface::class, $applier);
-        $this->assertNull($applier->apply());
     }
 
     public function testWithoutSearchResultMatchesNothing(): void

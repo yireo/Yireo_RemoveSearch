@@ -46,7 +46,7 @@ class DiConfigTest extends TestCase
         $virtualType = 'Magento\Catalog\Model\Api\SearchCriteria\CollectionProcessor\ProductFilterProcessor';
 
         $this->assertArrayHasKey($virtualType, $diConfig);
-        $arguments = (string)json_encode($diConfig[$virtualType]['arguments'] ?? []);
+        $arguments = var_export($diConfig[$virtualType]['arguments'] ?? [], true);
         $this->assertStringContainsString('website_id', $arguments);
         $this->assertStringContainsString('ProductWebsiteFilter', $arguments);
     }

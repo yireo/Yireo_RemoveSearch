@@ -2,13 +2,13 @@
 
 namespace Yireo\RemoveSearchTestFixture\Setup\Patch\Data;
 
-use Magento\Catalog\Api\Data\ProductInterfaceFactory;
 use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Catalog\Model\Category;
 use Magento\Catalog\Model\CategoryFactory;
 use Magento\Catalog\Model\Product\Attribute\Source\Status;
 use Magento\Catalog\Model\Product\Type;
 use Magento\Catalog\Model\Product\Visibility;
+use Magento\Catalog\Model\ProductFactory;
 use Magento\Catalog\Model\ResourceModel\Category as CategoryResource;
 use Magento\Catalog\Model\ResourceModel\Category\CollectionFactory as CategoryCollectionFactory;
 use Magento\Framework\App\Area;
@@ -47,7 +47,7 @@ class CreateTestCatalog implements DataPatchInterface, NonTransactionableInterfa
         private readonly CategoryFactory $categoryFactory,
         private readonly CategoryResource $categoryResource,
         private readonly CategoryCollectionFactory $categoryCollectionFactory,
-        private readonly ProductInterfaceFactory $productFactory,
+        private readonly ProductFactory $productFactory,
         private readonly ProductRepositoryInterface $productRepository,
         private readonly StoreManagerInterface $storeManager,
         private readonly WriterInterface $configWriter,
@@ -102,7 +102,8 @@ class CreateTestCatalog implements DataPatchInterface, NonTransactionableInterfa
 
     private function getCategoryId(): int
     {
-        $rootCategoryId = (int)$this->storeManager->getDefaultStoreView()->getRootCategoryId();
+        $storeGroupId = (int)$this->storeManager->getDefaultStoreView()->getStoreGroupId();
+        $rootCategoryId = (int)$this->storeManager->getGroup($storeGroupId)->getRootCategoryId();
         $collection = $this->categoryCollectionFactory->create();
         $collection->addAttributeToFilter('name', self::CATEGORY_NAME);
         $collection->addFieldToFilter('parent_id', $rootCategoryId);
@@ -156,8 +157,8 @@ class CreateTestCatalog implements DataPatchInterface, NonTransactionableInterfa
         $product->setTypeId(Type::TYPE_SIMPLE);
         $product->setAttributeSetId(4);
         $product->setWebsiteIds([(int)$this->storeManager->getDefaultStoreView()->getWebsiteId()]);
-        $product->setCustomAttribute('url_key', $sku);
-        $product->setCustomAttribute('category_ids', [$categoryId]);
+        $product->setUrlKey($sku);
+        $product->setCategoryIds([$categoryId]);
         $product->setData('stock_data', ['qty' => 100, 'is_in_stock' => 1, 'use_config_manage_stock' => 1]);
         return (int)$this->productRepository->save($product)->getId();
     }
