@@ -46,9 +46,8 @@ class DataTest extends TestCase
         $this->scopeConfig->method('getValue')->willReturnOnConsecutiveCalls(null, '0', '-5');
 
         $helper = $this->createHelper();
-        $this->assertSame(128, $helper->getMaxQueryLength());
-        $this->assertSame(128, $helper->getMaxQueryLength());
-        $this->assertSame(128, $helper->getMaxQueryLength());
+        $lengths = [$helper->getMaxQueryLength(), $helper->getMaxQueryLength(), $helper->getMaxQueryLength()];
+        $this->assertSame([128, 128, 128], $lengths);
     }
 
     public function testIsMinQueryLengthWithEmptyQuery(): void
@@ -56,9 +55,8 @@ class DataTest extends TestCase
         $this->request->method('getParam')->with('q')->willReturnOnConsecutiveCalls(null, " \t\n", 'foo');
 
         $helper = $this->createHelper();
-        $this->assertTrue($helper->isMinQueryLength());
-        $this->assertTrue($helper->isMinQueryLength());
-        $this->assertFalse($helper->isMinQueryLength());
+        $results = [$helper->isMinQueryLength(), $helper->isMinQueryLength(), $helper->isMinQueryLength()];
+        $this->assertSame([true, true, false], $results);
     }
 
     public function testEscapedQueryTextIsTrimmedAndEscaped(): void
