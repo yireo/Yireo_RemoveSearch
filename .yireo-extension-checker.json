@@ -1,6 +1,8 @@
 {
   "ignore": [
+    "Hyva_Theme",
     "Magento_GraphQl",
+    "hyva-themes/magento2-theme-module",
     "magento/module-graph-ql"
   ]
 }
