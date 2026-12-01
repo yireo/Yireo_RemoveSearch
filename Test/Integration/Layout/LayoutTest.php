@@ -27,6 +27,14 @@ class LayoutTest extends TestCase
         $this->assertStringContainsString('Yireo_RemoveSearch::css/hyva-hide-search.css', $update);
     }
 
+    public function testSearchResultHandleRemovesSearchEngineSuggestions(): void
+    {
+        $update = $this->loadHandles(['catalogsearch_result_index']);
+
+        $this->assertMatchesRegularExpression('/<referenceBlock name="search_suggestions" remove="true"\s*\/>/', $update);
+        $this->assertMatchesRegularExpression('/<referenceBlock name="search_recommendations" remove="true"\s*\/>/', $update);
+    }
+
     public function testLumaPageHasNoSearchBlock(): void
     {
         $layout = Bootstrap::getObjectManager()->create(LayoutInterface::class);
