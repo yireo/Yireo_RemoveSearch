@@ -317,3 +317,17 @@ jobs:
             --trace=off \
             --retries="${PLAYWRIGHT_RETRIES}" \
             --max-failures="${PLAYWRIGHT_MAX_FAILURES}"
+
+      - name: Show Magento logs
+        if: failure() && env.PHP_CONTAINER != ''
+        run: |
+          docker exec "$PHP_CONTAINER" bash -c '
+            cd /tmp/magento
+            for LOG in var/log/exception.log var/log/system.log var/log/debug.log; do
+              test -f "$LOG" && { echo "::group::$LOG"; tail -n 200 "$LOG"; echo "::endgroup::"; }
+            done
+            for REPORT in $(ls -t var/report/* 2>/dev/null | head -n 3); do
+              echo "::group::$REPORT"; head -c 20000 "$REPORT"; echo; echo "::endgroup::"
+            done
+            true
+          '
