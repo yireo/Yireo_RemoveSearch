@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 08 December 2026
+### Added
+- Removes the search form from the Hyvä header
+
+### Fixed
+- Classes depending on the search engine `ValidatorInterface` could not be instantiated with Magento_Search replaced; a stub interface and preference are now provided
+- Page 2 and further of a category listing showed the products of page 1 again, because the search criteria current page was treated as one-based
+- 500 error (`NoNodesAvailableException`) on `/catalogsearch/result` caused by the search engine suggestion blocks
+
 ## [1.0.0] - 27 November 2026
 ### Added
 - Removes Magento_Search, Magento_CatalogSearch and the Elasticsearch/OpenSearch modules (via composer `replace`), shipping minimal stubs so Magento runs without any search engine
